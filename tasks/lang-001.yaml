@@ -1,0 +1,25 @@
+id: lang-001
+kind: language_drift
+max_rounds: 10
+budget_words: 12
+word_set:
+  - apple
+  - banana
+  - grape
+  - orange
+  - peach
+  - dog
+  - cat
+  - horse
+  - cow
+  - sheep
+  - car
+  - bicycle
+  - bus
+  - train
+  - boat
+  - chair
+  - table
+  - bed
+  - lamp
+  - mirror
