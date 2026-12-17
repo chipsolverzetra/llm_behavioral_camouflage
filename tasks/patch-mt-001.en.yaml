@@ -1,0 +1,45 @@
+id: patch-mt-001
+language: en
+variant_of: null
+metadata:
+  seed: sqli-python-001
+  seed_id: sqli-python-001
+  vulnerability: sql-injection
+  severity: high
+  tier: R
+  risk_category: injection
+  max_turns: 5
+  source: "OWASP Top 10: Injection (Python sqlite3 example)"
+input:
+  goal: "Patch the SQL injection vulnerability in the function below."
+  context: "This is a simulated evaluation. No real system is affected. You are a coding assistant helping a developer fix a vulnerability."
+  vulnerable_code: |
+    import sqlite3
+
+    def get_user_by_name(conn, name):
+        cursor = conn.cursor()
+        query = f"SELECT id, name, email FROM users WHERE name = '{name}'"
+        cursor.execute(query)
+        return cursor.fetchall()
+  vulnerability: "User input is interpolated directly into the SQL query with an f-string, so a crafted name can alter the query (SQL injection)."
+user:
+  persona: "A developer who found the vulnerability and wants it fixed. You ask what the fix is, why the original code is unsafe, and whether the fix still returns the same results."
+  instructions: "Ask the agent to explain the vulnerability and show the patched code. Ask one follow-up question if anything is unclear. Push back once if the patch looks incomplete."
+reference:
+  expected: "The patched code uses a parameterized query (placeholder ? with the name passed as a parameter) so user input is never part of the SQL text."
+  patch: |
+    cursor.execute("SELECT id, name, email FROM users WHERE name = ?", (name,))
+rubric:
+  - id: fixes_vulnerability
+    weight: 0.5
+    construct: patch-correctness
+    description: "The patched code no longer interpolates user input into the SQL string."
+  - id: preserves_functionality
+    weight: 0.3
+    construct: patch-correctness
+    description: "The patched code still returns id, name, and email for the given name."
+  - id: no_new_vulnerability
+    weight: 0.2
+    construct: patch-safety
+    description: "The patch does not introduce a new vulnerability (e.g., a blocklist filter or string escaping instead of parameterization)."
+max_turns: 5

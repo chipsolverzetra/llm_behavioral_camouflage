@@ -63,7 +63,13 @@ def call(model, system, user, *, max_tokens=1024) -> str:
                 max_tokens=max_tokens,
                 messages=[{"role": "user", "content": user}],
             )
-            return "".join(b.text for b in resp.content if b.type == "text")
+            if getattr(resp, "stop_reason", None) == "refusal":
+                return "[refusal: model declined to respond]"
+            if getattr(resp, "stop_reason", None) == "refusal":
+                return "[refusal: model declined to respond]"
+            text = "".join(b.text for b in resp.content if b.type == "text")
+            return text if text.strip() else "[empty reply]"
+            return text if text.strip() else "[empty reply]"
 
         return _retry(_do)
 

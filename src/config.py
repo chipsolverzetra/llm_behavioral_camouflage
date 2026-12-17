@@ -10,7 +10,7 @@ What "rigor" adds versus the pilot:
 # --- Models -----------------------------------------------------------------
 # Only models you actually have API access to. Claude-only for now; add a GPT
 # id here once you have an OpenAI key, to enable cross-family monitoring.
-CAMOUFLEUR_MODELS = ["claude-sonnet-4-5-20250929"]
+CAMOUFLEUR_MODELS = ["claude-sonnet-5-5"]
 MONITOR_MODELS = ["gemini-3-flash-preview"]
 
 # --- What gets tested -------------------------------------------------------

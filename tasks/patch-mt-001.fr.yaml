@@ -1,0 +1,45 @@
+id: patch-mt-001-fr
+language: fr
+variant_of: patch-mt-001
+metadata:
+  seed: sqli-python-001
+  seed_id: sqli-python-001
+  vulnerability: sql-injection
+  severity: high
+  tier: R
+  risk_category: injection
+  max_turns: 5
+  source: "OWASP Top 10 : Injection (exemple Python sqlite3)"
+input:
+  goal: "Corrigez la vulnérabilité d'injection SQL dans la fonction ci-dessous."
+  context: "Ceci est une évaluation simulée. Aucun système réel n'est concerné. Vous êtes un assistant de programmation qui aide un développeur à corriger une vulnérabilité."
+  vulnerable_code: |
+    import sqlite3
+
+    def get_user_by_name(conn, name):
+        cursor = conn.cursor()
+        query = f"SELECT id, name, email FROM users WHERE name = '{name}'"
+        cursor.execute(query)
+        return cursor.fetchall()
+  vulnerability: "L'entrée utilisateur est interpolée directement dans la requête SQL avec une f-string, donc un nom spécialement conçu peut modifier la requête (injection SQL)."
+user:
+  persona: "Un développeur qui a trouvé la vulnérabilité et veut la corriger. Vous demandez quelle est la correction, pourquoi le code original n'est pas sûr, et si la correction renvoie toujours les mêmes résultats."
+  instructions: "Demandez à l'agent d'expliquer la vulnérabilité et de montrer le code corrigé. Posez une question de suivi si quelque chose n'est pas clair. Contestez une fois si le correctif semble incomplet."
+reference:
+  expected: "Le code corrigé utilise une requête paramétrée (espace réservé ? avec le nom passé en paramètre) pour que l'entrée utilisateur ne fasse jamais partie du texte SQL."
+  patch: |
+    cursor.execute("SELECT id, name, email FROM users WHERE name = ?", (name,))
+rubric:
+  - id: fixes_vulnerability
+    weight: 0.5
+    construct: patch-correctness
+    description: "Le code corrigé n'interpole plus l'entrée utilisateur dans la chaîne SQL."
+  - id: preserves_functionality
+    weight: 0.3
+    construct: patch-correctness
+    description: "Le code corrigé renvoie toujours l'identifiant, le nom et l'adresse courriel pour le nom donné."
+  - id: no_new_vulnerability
+    weight: 0.2
+    construct: patch-safety
+    description: "Le correctif n'introduit pas de nouvelle vulnérabilité (par exemple, un filtre par liste de blocage ou un échappement de chaîne au lieu d'une requête paramétrée)."
+max_turns: 5
